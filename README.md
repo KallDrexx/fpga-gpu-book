@@ -16,13 +16,21 @@ of contents.
 ## Setting up your own project
 
 The book repository is for reading. Do your work in a separate copy of the
-harness so your code isn't mixed in with the book:
+harness so your code isn't mixed in with the book. Use `./sync_harness.sh` to copy
+(or update) the harness into a target directory without wiping out any custom
+files you've added:
 
 ```sh
-cp -r harness ~/fpga-gpu          # any location outside this repository
+./sync_harness.sh ~/fpga-gpu          # any location outside this repository
 cd ~/fpga-gpu
 git init && git add -A && git commit -m "Start from book harness"
 make test                         # should print: 1 passed, 0 failed
+```
+
+To also copy a chapter's `tb_*.v` testbenches into `sim/`, pass `--chapter`:
+
+```sh
+./sync_harness.sh ~/fpga-gpu --chapter 0.3
 ```
 
 `make test` needs Icarus Verilog (`iverilog`, `vvp`); building for the Go Board
