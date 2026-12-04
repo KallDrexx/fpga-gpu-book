@@ -58,16 +58,14 @@ or `make YOSYS=yowasp-yosys NEXTPNR_ICE40=yowasp-nextpnr-ice40 ICEPACK=yowasp-ic
 
 ## Creating a new project
 
-From the repo root, run `make new` with a `<step>-<name>` identifier:
-
-```sh
-make new P=0.2-sim
-```
-
-This copies `projects/_template/` into `projects/<step>-<name>/` and updates
-`PROJ` in its `Makefile`. Next:
-
-1. **Update `projects/<step>-<name>/Makefile`**:
+1. **Create the project directory**: from the repo root, run `make new` with a
+   `<step>-<name>` identifier:
+   ```sh
+   make new P=0.2-sim
+   ```
+   This copies `projects/_template/` into `projects/<step>-<name>/` and updates
+   `PROJ` in its `Makefile`.
+2. **Update `projects/<step>-<name>/Makefile`**:
    - **`SRCS`**: list `top_goboard.v` and every portable Verilog module from
      `rtl/` that your design uses, via `$(ROOT)/rtl/...` paths. Synthesis and
      linting (`make lint`) only read files listed in `SRCS`:
@@ -85,9 +83,9 @@ This copies `projects/_template/` into `projects/<step>-<name>/` and updates
      ```makefile
      TESTS := tb_blinker
      ```
-2. **Edit `projects/<step>-<name>/top_goboard.v`** to connect Go Board pins
+3. **Edit `projects/<step>-<name>/top_goboard.v`** to connect Go Board pins
    (matching `boards/goboard/goboard.pcf`) to your modules in `rtl/`.
-3. **Build and verify**: run `make test`, `make lint`, and `make` inside the
+4. **Build and verify**: run `make test`, `make lint`, and `make` inside the
    project directory (or `make build P=<step>-<name>` from the repo root).
 
 ## Syncing updates and chapter testbenches
