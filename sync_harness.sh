@@ -83,10 +83,14 @@ copy_file() {
     fi
 }
 
-# Copy all harness files while preserving any unmanaged files in TARGET
+# Copy harness files (excluding projects/* except projects/_template) while preserving any unmanaged files in TARGET
 harness_count=0
 while IFS= read -r -d '' src; do
     rel="${src#"$HARNESS_DIR"/}"
+    case "$rel" in
+        projects/_template/*) ;;
+        projects/*) continue ;;
+    esac
     dst="$TARGET/$rel"
     if [[ "$DRY_RUN" -eq 1 ]]; then
         echo "[dry-run] harness: $rel"

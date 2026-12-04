@@ -41,11 +41,78 @@ From the repo root:
 | `make new P=0.2-sim` | Starts a new project from the template |
 | `make list` / `make clean` | Lists projects and testbenches / deletes all build output |
 
-Inside a project directory (`cd projects/0.1-blink`): `make`, `make prog`,
-`make clean prog`, `make report`, `make lint`, and `make test` (only that step's `TESTS`).
+Inside a project directory (e.g. `cd projects/0.1-blink`):
+
+| Command | What it does |
+| --- | --- |
+| `make` | Synthesizes, places & routes, and packs `build/<proj>.bin` |
+| `make prog` | Builds if needed and programs the board |
+| `make clean prog` | Rebuilds from nothing and programs the board |
+| `make report` | Prints resource use (LUTs, RAM, IO) and timing from the last build |
+| `make lint` | Runs Verilator lint on the design (`SRCS`) |
+| `make test` | Runs only this project's `TESTS` |
+| `make clean` | Deletes this project's `build/` directory |
 
 Tool names can be overridden, e.g. `make prog ICEPROG="openFPGALoader -b ice40_generic"`
 or `make YOSYS=yowasp-yosys NEXTPNR_ICE40=yowasp-nextpnr-ice40 ICEPACK=yowasp-icepack`.
+
+## Creating a new project
+
+From the repo root, run `make new` with a `<step>-<name>` identifier:
+
+```sh
+make new P=0.2-sim
+```
+
+This copies `projects/_template/` into `projects/<step>-<name>/` and updates
+`PROJ` in its `Makefile`. Next:
+
+1. **Update `projects/<step>-<name>/Makefile`**:
+   - **`SRCS`**: list `top_goboard.v` and every portable Verilog module from
+     `rtl/` that your design uses, via `$(ROOT)/rtl/...` paths. Synthesis and
+     linting (`make lint`) only read files listed in `SRCS`:
+     ```makefile
+     SRCS  := top_goboard.v \
+              $(ROOT)/rtl/common/blinker.v
+     ```
+   - **`TESTS`**: list the testbenches (names of `sim/tb_<name>.v` files
+     without `.v`) that this step adds or depends on, separated by spaces.
+     Adding a testbench to `TESTS` in the project's `Makefile` is required for
+     `make test` to pick it up when run from within the project directory (if
+     `TESTS` is left empty, `make test` inside the project directory will not
+     run any tests, even though `make test` from the repo root automatically
+     runs all `sim/tb_*.v` files):
+     ```makefile
+     TESTS := tb_blinker
+     ```
+2. **Edit `projects/<step>-<name>/top_goboard.v`** to connect Go Board pins
+   (matching `boards/goboard/goboard.pcf`) to your modules in `rtl/`.
+3. **Build and verify**: run `make test`, `make lint`, and `make` inside the
+   project directory (or `make build P=<step>-<name>` from the repo root).
+
+## Syncing updates and chapter testbenches
+
+From the root of your project repository, run `./sync_harness.sh <source_dir>`
+(pointing `<source_dir>` at your local `fpga-gpu-book` checkout) to update
+harness files while preserving your custom `rtl/`, `projects/`, `sim/`, `.git/`,
+and `build/` files (only `projects/_template/` is synced under `projects/`).
+
+To pull in a specific chapter's `tb_*.v` testbench files into `sim/`, pass
+`--chapter` (`-c`):
+
+```sh
+./sync_harness.sh /path/to/fpga-gpu-book --chapter 0.3
+```
+
+Other common uses:
+
+- **Sync harness files only**: `./sync_harness.sh /path/to/fpga-gpu-book`
+- **Preview without modifying files**: add `--dry-run` (`-n`), e.g.
+  `./sync_harness.sh /path/to/fpga-gpu-book --chapter 0.3 --dry-run`
+
+After copying a chapter's testbenches into `sim/`, remember to add their
+`tb_<name>` entries to `TESTS` in your project's `Makefile` if you want
+`make test` inside that project directory to run them.
 
 ## Conventions
 
