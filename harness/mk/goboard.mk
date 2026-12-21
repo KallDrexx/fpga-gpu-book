@@ -11,6 +11,7 @@
 #   make prog       build if needed, then program the board
 #   make report     resource use (LUTs, RAM, IO) and timing from the last build
 #   make lint       Verilator lint of the design
+#   make bundle     combine SRCS into a single self-contained build/<proj>_bundle.v
 #   make test       run this project's TESTS (see mk/sim.mk)
 #   make clean      delete this project's build/
 
@@ -24,12 +25,13 @@ TOP      ?= top_goboard
 BUILD    ?= build
 DEFINES  ?=
 
-JSON := $(BUILD)/$(PROJ).json
-ASC  := $(BUILD)/$(PROJ).asc
-BIN  := $(BUILD)/$(PROJ).bin
+JSON   := $(BUILD)/$(PROJ).json
+ASC    := $(BUILD)/$(PROJ).asc
+BIN    := $(BUILD)/$(PROJ).bin
+BUNDLE := $(BUILD)/$(PROJ)_bundle.v
 
 .DEFAULT_GOAL := all
-.PHONY: all prog report lint clean
+.PHONY: all prog report lint bundle clean
 
 all: $(BIN)
 
@@ -61,6 +63,35 @@ report:
 
 lint:
 	$(VERILATOR) --lint-only -Wall --top-module $(TOP) $(SRCS)
+
+bundle: $(BUNDLE)
+	@echo "Bundle: $(patsubst $(ROOT)/%,%,$(CURDIR))/$(BUNDLE)"
+
+$(BUNDLE): $(SRCS) $(MAKEFILE_LIST) | $(BUILD)
+	@set -e; \
+	tmp="$@.tmp"; \
+	{ \
+	  printf '// Bundled Verilog for project "%s" (top: %s)\n' '$(PROJ)' '$(TOP)'; \
+	  printf '// Generated from SRCS -- do not edit directly.\n'; \
+	  for d in $(DEFINES); do \
+	    case "$$d" in \
+	      -D*=*) kv=$${d#-D}; printf '\n`define %s %s\n' "$${kv%%=*}" "$${kv#*=}" ;; \
+	      -D*)   printf '\n`define %s\n' "$${d#-D}" ;; \
+	    esac; \
+	  done; \
+	  seen=":"; \
+	  for f in $(SRCS); do \
+	    abs=$$(cd "$$(dirname "$$f")" && printf '%s/%s' "$$(pwd)" "$$(basename "$$f")"); \
+	    case "$$seen" in *":$$abs:"*) continue ;; esac; \
+	    seen="$$seen$$abs:"; \
+	    rel=$${abs#$(ROOT)/}; \
+	    printf '\n// ============================================================================\n'; \
+	    printf '// Source: %s\n' "$$rel"; \
+	    printf '// ============================================================================\n\n'; \
+	    awk '1' "$$f"; \
+	  done; \
+	} > "$$tmp"; \
+	mv -f "$$tmp" "$@"
 
 clean:
 	rm -rf $(BUILD)

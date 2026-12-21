@@ -9,6 +9,7 @@
 #   make build P=0.1-blink       build one project   (same as make -C projects/0.1-blink)
 #   make prog  P=0.1-blink       build and program it
 #   make report P=0.1-blink      show its resource report
+#   make bundle P=0.1-blink      bundle its top module and dependencies into one .v file
 #   make build-all               build every project (catches breakage in old steps)
 #   make new   P=0.2-sim         start a new Go Board project from projects/_template
 #   make clean                   delete all build output
@@ -18,10 +19,10 @@ include mk/sim.mk
 PROJECTS := $(sort $(filter-out _%,$(patsubst projects/%/Makefile,%,$(wildcard projects/*/Makefile))))
 
 .DEFAULT_GOAL := help
-.PHONY: help list build prog report lint build-all new clean check-p
+.PHONY: help list build prog report lint bundle build-all new clean check-p
 
 help:
-	@sed -n '2,15p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,16p' Makefile | sed 's/^# \{0,1\}//'
 
 list:
 	@echo "Projects:";    printf '  %s\n' $(PROJECTS)
@@ -34,7 +35,7 @@ check-p:
 build: check-p
 	$(MAKE) -C projects/$(P)
 
-prog report lint: check-p
+prog report lint bundle: check-p
 	$(MAKE) -C projects/$(P) $@
 
 build-all:

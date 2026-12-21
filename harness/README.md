@@ -37,6 +37,7 @@ From the repo root:
 | `make wave-tb_blinker` | Runs one and opens the waveform in GTKWave |
 | `make build P=0.1-blink` | Builds one project |
 | `make prog P=0.1-blink` | Builds and programs the board |
+| `make bundle P=0.1-blink` | Combines a project's top module and dependencies into `projects/<P>/build/<proj>_bundle.v` |
 | `make build-all` | Builds every project, to catch a change that breaks an old step |
 | `make new P=0.2-sim` | Starts a new project from the template |
 | `make list` / `make clean` | Lists projects and testbenches / deletes all build output |
@@ -50,6 +51,7 @@ Inside a project directory (e.g. `cd projects/0.1-blink`):
 | `make clean prog` | Rebuilds from nothing and programs the board |
 | `make report` | Prints resource use (LUTs, RAM, IO) and timing from the last build |
 | `make lint` | Runs Verilator lint on the design (`SRCS`) |
+| `make bundle` | Combines `SRCS` into a single self-contained `build/<proj>_bundle.v` |
 | `make test` | Runs only this project's `TESTS` |
 | `make clean` | Deletes this project's `build/` directory |
 
