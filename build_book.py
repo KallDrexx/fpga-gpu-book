@@ -22,6 +22,7 @@ import argparse
 import base64
 import datetime as dt
 import html
+import io
 import os
 import re
 import shutil
@@ -29,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -92,17 +94,20 @@ def load_parts():
     return parts
 
 
-def make_markdown():
+def make_markdown(syntax_highlight=True):
     md = MarkdownIt("commonmark", {"html": False, "xhtmlOut": True}).enable(["table", "strikethrough"])
 
     def fence(self, tokens, idx, options, env):
         tok = tokens[idx]
-        lang = (tok.info or "").strip().split()[0] if tok.info else ""
-        try:
-            lexer = get_lexer_by_name(lang) if lang else TextLexer()
-        except ClassNotFound:
-            lexer = TextLexer()
-        code = highlight(tok.content, lexer, HtmlFormatter(nowrap=True))
+        if syntax_highlight:
+            lang = (tok.info or "").strip().split()[0] if tok.info else ""
+            try:
+                lexer = get_lexer_by_name(lang) if lang else TextLexer()
+            except ClassNotFound:
+                lexer = TextLexer()
+            code = highlight(tok.content, lexer, HtmlFormatter(nowrap=True))
+        else:
+            code = html.escape(tok.content)
         return f'<pre class="code"><code>{code}</code></pre>\n'
 
     def image(self, tokens, idx, options, env):
@@ -173,8 +178,8 @@ def strip_local_links(tokens):
                     ch.type, ch.tag = "span_close", "span"
 
 
-def render_chapters(chapters, link_for):
-    md = make_markdown()
+def render_chapters(chapters, link_for, syntax_highlight=True):
+    md = make_markdown(syntax_highlight=syntax_highlight)
     numbers = {c.number for c in chapters}
     for c in chapters:
         text = (c.path / "contents.md").read_text(encoding="utf-8")
@@ -239,6 +244,51 @@ img.figure { display: block; max-width: 100%; height: auto; margin: 1em auto; }
 """
 
 PYG_CSS = HtmlFormatter(style="default").get_style_defs("pre.code")
+
+# Lightweight EPUB stylesheet tuned for e-ink / RMSDK:
+# generic font families, no border-radius or inline code pills, no border-collapse,
+# and explicit block display for HTML5 section/nav wrappers.
+EPUB_CSS = """
+section, nav { display: block; }
+body { font-family: serif; line-height: 1.4; color: #1a1a1a; }
+h1, h2, h3, h4 { font-family: sans-serif; line-height: 1.2; }
+h1 { font-size: 1.8em; margin: 0 0 0.9em; }
+h1 .chnum { display: block; font-size: 0.5em; font-weight: 600; letter-spacing: 0.08em;
+            text-transform: uppercase; color: #5a6b7b; margin-bottom: 0.3em; }
+h2 { font-size: 1.3em; margin: 1.4em 0 0.45em; border-bottom: 1px solid #ccd3da; padding-bottom: 0.15em; }
+h3 { font-size: 1.1em; margin: 1.2em 0 0.35em; }
+p { margin: 0.55em 0; text-align: left; }
+a { color: #1d5fa3; text-decoration: none; }
+code { font-family: monospace; font-size: 0.9em; }
+pre { background: #f6f8fa; border: 1px solid #dde2e7; padding: 0.5em 0.7em;
+      font-size: 0.8em; line-height: 1.3; white-space: pre-wrap; word-wrap: break-word; }
+pre code { font-size: 1em; }
+table { border-collapse: separate; border-spacing: 0; margin: 0.9em 0; font-size: 0.88em;
+        border-top: 1px solid #c8d0d8; border-left: 1px solid #c8d0d8; }
+th, td { border-right: 1px solid #c8d0d8; border-bottom: 1px solid #c8d0d8;
+         padding: 0.25em 0.5em; text-align: left; vertical-align: top; }
+th { background: #eef1f4; }
+blockquote { margin: 0.8em 0; padding: 0.1em 1em; border-left: 3px solid #b8c4d0; color: #444; }
+ul, ol { margin: 0.5em 0; padding-left: 1.5em; }
+li { margin: 0.2em 0; }
+img.figure { display: block; max-width: 100%; height: auto; margin: 1em auto; }
+.file { font-family: monospace; font-size: 0.9em; }
+/* title page */
+.titlepage { text-align: center; padding-top: 20%; }
+.titlepage h1 { font-size: 2.3em; margin: 0 0 0.3em; }
+.titlepage .subtitle { font-size: 1.15em; color: #455566; margin-bottom: 3em; font-style: italic; }
+.titlepage .meta { text-align: center; font-family: sans-serif; color: #333; line-height: 1.8; }
+.titlepage .meta b { letter-spacing: 0.05em; }
+/* table of contents */
+.toc h1 { margin-bottom: 0.6em; }
+.toc ol { list-style: none; padding-left: 0; }
+.toc li.part { margin-top: 1em; font-family: sans-serif; font-weight: 700; color: #33414e; }
+.toc li.part ol { margin-top: 0.25em; font-weight: 400; }
+.toc li.ch { margin: 0.18em 0 0.18em 1em; font-family: serif; }
+.toc li.ch .n { margin-right: 0.5em; color: #5a6b7b; }
+.partpage h1 { margin-top: 30%; text-align: center; }
+.partpage h1 .chnum { color: #5a6b7b; }
+"""
 
 PDF_CSS = """
 @page { size: A4; margin: 22mm 20mm 24mm 20mm;
@@ -383,6 +433,75 @@ def xhtml(title, body):
     return XHTML_HEAD.format(title=html.escape(title)) + body + "</body></html>\n"
 
 
+def _svg_natural_width(svg_path):
+    try:
+        root = ET.parse(svg_path).getroot()
+        m = re.match(r"(\d+(?:\.\d+)?)", root.attrib.get("width", ""))
+        if m:
+            return int(round(float(m.group(1))))
+        vb = root.attrib.get("viewBox", "").split()
+        if len(vb) == 4:
+            return int(round(float(vb[2])))
+    except Exception:
+        pass
+    return 1000
+
+
+def _optimize_png(raw_png):
+    try:
+        from PIL import Image
+    except ImportError:
+        return raw_png
+    im = Image.open(io.BytesIO(raw_png))
+    if im.mode in ("RGBA", "LA"):
+        bg = Image.new("RGB", im.size, (255, 255, 255))
+        bg.paste(im, mask=im.split()[-1])
+        im = bg
+    else:
+        im = im.convert("RGB")
+    q = im.quantize(colors=64, dither=Image.Dither.NONE)
+    out = io.BytesIO()
+    q.save(out, format="PNG", optimize=True)
+    return out.getvalue()
+
+
+_SVG_RASTERIZER_WARNED = False
+
+
+def rasterize_svg(svg_path, max_width=1400):
+    """Render an SVG to an optimized palette PNG for faster e-reader rendering.
+
+    Returns (bytes, media_type, ext). Falls back to raw SVG if no rasterizer is found.
+    """
+    global _SVG_RASTERIZER_WARNED
+    nat_w = _svg_natural_width(svg_path)
+    target_w = min(nat_w * 2, max(max_width, nat_w))
+
+    try:
+        import gi
+        gi.require_version("GdkPixbuf", "2.0")
+        from gi.repository import GdkPixbuf
+        pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(svg_path), target_w, -1, True)
+        ok, buf = pb.save_to_bufferv("png", [], [])
+        if ok:
+            return _optimize_png(buf), "image/png", ".png"
+    except Exception:
+        pass
+
+    rsvg = shutil.which("rsvg-convert")
+    if rsvg:
+        r = subprocess.run([rsvg, "-w", str(target_w), "-f", "png", str(svg_path)],
+                             capture_output=True)
+        if r.returncode == 0 and r.stdout:
+            return _optimize_png(r.stdout), "image/png", ".png"
+
+    if not _SVG_RASTERIZER_WARNED:
+        print("warning: no SVG rasterizer found (GdkPixbuf/rsvg-convert); keeping SVGs in EPUB",
+              file=sys.stderr)
+        _SVG_RASTERIZER_WARNED = True
+    return svg_path.read_bytes(), "image/svg+xml", ".svg"
+
+
 def write_epub(chapters, parts, revision, date, dest):
     book_id = "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"{BASENAME}/{revision}"))
     modified = f"{date}T00:00:00Z"
@@ -390,11 +509,11 @@ def write_epub(chapters, parts, revision, date, dest):
     def href(kind, x):
         return f"part-{x}.xhtml" if kind == "part" else x.file
 
-    files = {}   # name -> text, all under OEBPS/
-    files["style.css"] = CSS + "\n" + PYG_CSS + "\n.titlepage { padding-top: 20%; }\n"
+    files = {}   # name -> text or bytes, all under OEBPS/
+    files["style.css"] = EPUB_CSS
     files["title.xhtml"] = xhtml(TITLE,
-        f'<section class="titlepage" epub:type="titlepage"><h1>{html.escape(TITLE)}</h1>'
-        f'<div class="subtitle">{html.escape(SUBTITLE)}</div>{meta_block(revision, date)}</section>')
+        f'<div class="titlepage"><h1>{html.escape(TITLE)}</h1>'
+        f'<div class="subtitle">{html.escape(SUBTITLE)}</div>{meta_block(revision, date)}</div>')
     files["toc.xhtml"] = xhtml("Contents",
         f'<nav epub:type="toc" id="toc" class="toc"><h1>Contents</h1>{toc_items(chapters, parts, href)}</nav>')
 
@@ -407,16 +526,26 @@ def write_epub(chapters, parts, revision, date, dest):
         if c.phase != last_phase:
             name = f"part-{c.phase}.xhtml"
             files[name] = xhtml(f"Part {c.phase}",
-                                f'<section class="partpage">{part_page_html(c.phase, parts)}</section>')
+                                f'<div class="partpage">{part_page_html(c.phase, parts)}</div>')
             manifest.append((f"part{c.phase}", name, "application/xhtml+xml", ""))
             spine.append(f"part{c.phase}")
             last_phase = c.phase
-        files[c.file] = xhtml(f"Chapter {c.number} {c.title}", f'<section class="chapter">{c.body_html}</section>')
+        body_html = c.body_html
+        for name, path in c.images.items():
+            if path.suffix.lower() == ".svg":
+                img_data, mtype, ext = rasterize_svg(path)
+                out_name = Path(name).with_suffix(ext).name
+                if out_name != name:
+                    body_html = body_html.replace(f'src="img/{name}"', f'src="img/{out_name}"')
+            else:
+                img_data = path.read_bytes()
+                mtype = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+                out_name = name
+            files[f"img/{out_name}"] = img_data
+            manifest.append((out_name.replace(".", "-"), f"img/{out_name}", mtype, ""))
+        files[c.file] = xhtml(f"Chapter {c.number} {c.title}", f'<div class="chapter">{body_html}</div>')
         manifest.append((c.anchor, c.file, "application/xhtml+xml", ""))
         spine.append(c.anchor)
-        for name, path in c.images.items():
-            files[f"img/{name}"] = path.read_bytes()
-            manifest.append((name.replace(".", "-"), f"img/{name}", "image/svg+xml", ""))
 
     # NCX for older readers (nested by part).
     play, n = [], 0
@@ -435,7 +564,10 @@ def write_epub(chapters, parts, revision, date, dest):
     files["toc.ncx"] = (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">'
-        f'<head><meta name="dtb:uid" content="{book_id}"/></head>'
+        f'<head><meta name="dtb:uid" content="{book_id}"/>'
+        '<meta name="dtb:depth" content="2"/>'
+        '<meta name="dtb:totalPageCount" content="0"/>'
+        '<meta name="dtb:maxPageNumber" content="0"/></head>'
         f'<docTitle><text>{html.escape(TITLE)}</text></docTitle><navMap>{"".join(play)}</navMap></ncx>\n')
     manifest.append(("ncx", "toc.ncx", "application/x-dtbncx+xml", ""))
 
@@ -509,7 +641,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     if not args.no_epub:
-        render_chapters(chapters, lambda num: next(c.file for c in chapters if c.number == num))
+        render_chapters(chapters, lambda num: next(c.file for c in chapters if c.number == num),
+                        syntax_highlight=False)
         dest = args.out / f"{BASENAME}.epub"
         write_epub(chapters, parts, args.revision, args.date, dest)
         print(f"wrote {dest} ({dest.stat().st_size // 1024} KiB)")
