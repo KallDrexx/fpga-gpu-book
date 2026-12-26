@@ -9,6 +9,7 @@
 #   make build P=0.1-blink       build one project   (same as make -C projects/0.1-blink)
 #   make prog  P=0.1-blink       build and program it
 #   make report P=0.1-blink      show its resource report
+#   make lint [P=0.1-blink]      lint one project, or every project if P is omitted
 #   make bundle P=0.1-blink      bundle its top module and dependencies into one .v file
 #   make build-all               build every project (catches breakage in old steps)
 #   make new   P=0.2-sim         start a new Go Board project from projects/_template
@@ -22,7 +23,7 @@ PROJECTS := $(sort $(filter-out _%,$(patsubst projects/%/Makefile,%,$(wildcard p
 .PHONY: help list build prog report lint bundle build-all new clean check-p
 
 help:
-	@sed -n '2,16p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,17p' Makefile | sed 's/^# \{0,1\}//'
 
 list:
 	@echo "Projects:";    printf '  %s\n' $(PROJECTS)
@@ -35,8 +36,16 @@ check-p:
 build: check-p
 	$(MAKE) -C projects/$(P)
 
-prog report lint bundle: check-p
+prog report bundle: check-p
 	$(MAKE) -C projects/$(P) $@
+
+lint:
+ifneq ($(strip $(P)),)
+	@test -f projects/$(P)/Makefile || { echo "No project projects/$(P)"; exit 1; }
+	$(MAKE) -C projects/$(P) lint
+else
+	@set -e; for p in $(PROJECTS); do echo "== $$p =="; $(MAKE) --no-print-directory -C projects/$$p lint; done
+endif
 
 build-all:
 	@set -e; for p in $(PROJECTS); do echo "== $$p =="; $(MAKE) --no-print-directory -C projects/$$p; done

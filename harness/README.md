@@ -37,6 +37,7 @@ From the repo root:
 | `make wave-tb_blinker` | Runs one and opens the waveform in GTKWave |
 | `make build P=0.1-blink` | Builds one project |
 | `make prog P=0.1-blink` | Builds and programs the board |
+| `make lint` / `make lint P=0.1-blink` | Runs Verilator lint on every project, or just one |
 | `make bundle P=0.1-blink` | Combines a project's top module and dependencies into `projects/<P>/build/<proj>_bundle.v` |
 | `make build-all` | Builds every project, to catch a change that breaks an old step |
 | `make new P=0.2-sim` | Starts a new project from the template |
