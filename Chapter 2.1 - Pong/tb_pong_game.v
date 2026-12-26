@@ -281,7 +281,7 @@ module tb_pong_game;
 
     initial begin
         if ($test$plusargs("vcd")) begin
-            $dumpfile("build/tb_pong_game.vcd");
+            $dumpfile("tb_pong_game.vcd");
             $dumpvars(0, tb_pong_game);
         end
     end

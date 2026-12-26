@@ -292,7 +292,7 @@ module tb_snake_game;
     integer k, b, nd, going_down, rowdir;
     initial begin
         if ($test$plusargs("vcd")) begin
-            $dumpfile("build/tb_snake_game.vcd");
+            $dumpfile("tb_snake_game.vcd");
             $dumpvars(0, tb_snake_game);
         end
     end

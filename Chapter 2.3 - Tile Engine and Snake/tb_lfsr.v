@@ -70,7 +70,7 @@ module tb_lfsr;
 
     initial begin
         if ($test$plusargs("vcd")) begin
-            $dumpfile("build/tb_lfsr.vcd");
+            $dumpfile("tb_lfsr.vcd");
             $dumpvars(0, tb_lfsr);
         end
     end

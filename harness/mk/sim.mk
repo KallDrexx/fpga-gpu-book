@@ -60,8 +60,12 @@ sim-%: $(SIM_BUILD)/%.vvp
 	@grep -q '^PASS' $(SIM_BUILD)/$*.log && ! grep -q '^FAIL' $(SIM_BUILD)/$*.log
 
 wave-%: $(SIM_BUILD)/%.vvp
-	cd $(SIM_BUILD) && $(VVP) -n $*.vvp +vcd $(SIMFLAGS) > $*.log; \
-	$(GTKWAVE) $(SIM_BUILD)/$*.vcd >/dev/null 2>&1 &
+	cd $(SIM_BUILD) && $(VVP) -n $*.vvp +vcd $(SIMFLAGS) > $*.log && \
+	if [ -f $(SIM_BUILD)/$*.vcd ]; then \
+		$(GTKWAVE) $(SIM_BUILD)/$*.vcd >/dev/null 2>&1 & \
+	else \
+		echo "ERROR: $*.vcd was not created (see build/sim/$*.log)" >&2; exit 1; \
+	fi
 
 list-tests:
 	@printf '%s\n' $(ALL_TESTS)

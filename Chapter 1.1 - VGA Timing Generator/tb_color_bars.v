@@ -39,7 +39,7 @@ module tb_color_bars;
 
     initial begin
         if ($test$plusargs("vcd")) begin
-            $dumpfile("build/tb_color_bars.vcd");
+            $dumpfile("tb_color_bars.vcd");
             $dumpvars(0, tb_color_bars);
         end
     end

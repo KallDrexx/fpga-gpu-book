@@ -169,7 +169,7 @@ module tb_vga_timing;
     // ---------------- run, watchdog, verdict ----------------
     initial begin
         if ($test$plusargs("vcd")) begin
-            $dumpfile("build/tb_vga_timing.vcd");
+            $dumpfile("tb_vga_timing.vcd");
             $dumpvars(0, tb_vga_timing);
         end
     end
