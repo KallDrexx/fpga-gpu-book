@@ -13,7 +13,7 @@ any files and directories not managed by harness/ (such as custom RTL,
 projects, testbenches, .git/, and build/).
 
 Options:
-  -c, --chapter N.M   Also copy Chapter N.M's tb_*.v files into <target_dir>/sim/
+  -c, --chapter N.M   Also copy Chapter N.M's tb_*.v into <target_dir>/sim/ and ref_*.py into <target_dir>/sim/py/
   -n, --dry-run       Print what would be copied without modifying the filesystem
   -h, --help          Show this help message and exit
 EOF
@@ -106,6 +106,29 @@ else
     echo "Copied $harness_count harness file(s) to $TARGET_ABS"
 fi
 
+# Always copy Chapter 1.2 frame-dump harness files so `make frame` and `frame_dump` work out of the box
+frame_dir="$SCRIPT_DIR/Chapter 1.2 - Frame-Dump Harness"
+for pair in "frame.mk:frame.mk" "frame_dump.v:sim/frame_dump.v" "ppm.py:sim/py/ppm.py" "compare.py:sim/py/compare.py"; do
+    src_name="${pair%%:*}"
+    dst_rel="${pair#*:}"
+    src="$frame_dir/$src_name"
+    dst="$TARGET/$dst_rel"
+    if [[ ! -f "$src" ]]; then
+        echo "Error: required Chapter 1.2 file not found: $src" >&2
+        exit 1
+    fi
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+        echo "[dry-run] $dst_rel <- Chapter 1.2 - Frame-Dump Harness/$src_name"
+    fi
+    copy_file "$src" "$dst"
+done
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[dry-run] Would copy frame harness files (frame.mk, sim/frame_dump.v, sim/py/ppm.py, sim/py/compare.py) to $TARGET"
+else
+    echo "Copied frame harness files (frame.mk, sim/frame_dump.v, sim/py/ppm.py, sim/py/compare.py) to $TARGET_ABS"
+fi
+
 # Optionally copy chapter tb_*.v files into TARGET/sim/
 if [[ -n "$CHAPTER" ]]; then
     matches=()
@@ -145,5 +168,28 @@ if [[ -n "$CHAPTER" ]]; then
         fi
     else
         echo "No tb_*.v files found in '$chapter_name'"
+    fi
+
+    py_dir="$TARGET/sim/py"
+    ref_names=()
+    while IFS= read -r -d '' ref; do
+        ref_name="$(basename "$ref")"
+        dst="$py_dir/$ref_name"
+        if [[ "$DRY_RUN" -eq 1 ]]; then
+            echo "[dry-run] sim/py/$ref_name <- $chapter_name/$ref_name"
+        fi
+        copy_file "$ref" "$dst"
+        ref_names+=("$ref_name")
+    done < <(find "$chapter_dir" -maxdepth 1 -type f -name 'ref_*.py' -print0 | LC_ALL=C sort -z)
+
+    if [[ "${#ref_names[@]}" -gt 0 ]]; then
+        joined="$(IFS=', '; echo "${ref_names[*]}")"
+        if [[ "$DRY_RUN" -eq 1 ]]; then
+            echo "[dry-run] Would copy ${#ref_names[@]} reference script(s) from '$chapter_name' to $py_dir: $joined"
+        else
+            echo "Copied ${#ref_names[@]} reference script(s) from '$chapter_name' to $TARGET_ABS/sim/py: $joined"
+        fi
+    else
+        echo "No ref_*.py files found in '$chapter_name'"
     fi
 fi

@@ -4,6 +4,8 @@
 #   make test TESTS=tb_blinker   run a subset
 #   make sim-tb_blinker          run one testbench and show its output
 #   make wave-tb_blinker         run one with waveforms and open GTKWave
+#   make frame                   run every frame test in FRAME_TESTS
+#   make frame-patterns          run one frame test (from frame.mk)
 #   make list                    list projects and testbenches
 #
 #   make build P=0.1-blink       build one project   (same as make -C projects/0.1-blink)
@@ -16,6 +18,7 @@
 #   make clean                   delete all build output
 
 include mk/sim.mk
+-include frame.mk
 
 PROJECTS := $(sort $(filter-out _%,$(patsubst projects/%/Makefile,%,$(wildcard projects/*/Makefile))))
 
@@ -23,7 +26,7 @@ PROJECTS := $(sort $(filter-out _%,$(patsubst projects/%/Makefile,%,$(wildcard p
 .PHONY: help list build prog report lint bundle build-all new clean check-p
 
 help:
-	@sed -n '2,17p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,19p' Makefile | sed 's/^# \{0,1\}//'
 
 list:
 	@echo "Projects:";    printf '  %s\n' $(PROJECTS)

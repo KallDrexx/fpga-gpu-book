@@ -22,12 +22,12 @@
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
 SIM_BUILD := $(ROOT)/build/sim
-ALL_TESTS := $(sort $(basename $(notdir $(wildcard $(ROOT)/sim/tb_*.v))))
+ALL_TESTS := $(filter-out tb_frame_%,$(sort $(basename $(notdir $(wildcard $(ROOT)/sim/tb_*.v)))))
 TESTS     ?= $(ALL_TESTS)
 
 IVFLAGS   ?= -g2012 -Wall -Wno-timescale
 SIMFLAGS  ?=
-IVLIB     := $(addprefix -y ,$(RTL_DIRS)) $(addprefix -I ,$(RTL_DIRS)) -Y .v
+IVLIB     := $(addprefix -y ,$(RTL_DIRS)) $(addprefix -I ,$(RTL_DIRS)) -y $(ROOT)/sim -Y .v
 
 .PHONY: test list-tests clean-sim
 .SECONDARY:
