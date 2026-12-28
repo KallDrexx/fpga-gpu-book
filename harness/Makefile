@@ -11,7 +11,9 @@
 #   make build P=0.1-blink       build one project   (same as make -C projects/0.1-blink)
 #   make prog  P=0.1-blink       build and program it
 #   make report P=0.1-blink      show its resource report
-#   make lint [P=0.1-blink]      lint one project, or every project if P is omitted
+#   make lint [P=0.1-blink]      lint one project, or all rtl/ modules and projects
+#   make lint-rtl                lint every module in rtl/
+#   make lint-blinker            lint one module in rtl/
 #   make bundle P=0.1-blink      bundle its top module and dependencies into one .v file
 #   make build-all               build every project (catches breakage in old steps)
 #   make new   P=0.2-sim         start a new Go Board project from projects/_template
@@ -33,10 +35,10 @@ endif
 PROJECTS := $(sort $(filter-out _%,$(patsubst projects/%/Makefile,%,$(wildcard projects/*/Makefile))))
 
 .DEFAULT_GOAL := help
-.PHONY: help list build prog report lint bundle build-all new clean check-p
+.PHONY: help list build prog report lint lint-rtl bundle build-all new clean check-p
 
 help:
-	@sed -n '2,19p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,21p' Makefile | sed 's/^# \{0,1\}//'
 
 list:
 	@echo "Projects:";    printf '  %s\n' $(PROJECTS)
@@ -52,12 +54,38 @@ build: check-p
 prog report bundle: check-p
 	$(MAKE) -C projects/$(P) $@
 
+lint-rtl:
+	@fail=0; \
+	for f in $(RTL_SRCS); do \
+	  mod=$$(basename "$$f" .v); \
+	  echo "== rtl: $$mod =="; \
+	  $(VERILATOR) $(VLINT_FLAGS) $(VLIB) --top-module "$$mod" "$$f" || fail=$$((fail + 1)); \
+	done; \
+	if [ $$fail -ne 0 ]; then \
+	  echo "----"; echo "$$fail RTL module(s) failed lint"; exit 1; \
+	fi
+
+lint-%:
+	@f="$(firstword $(filter %/$*.v,$(RTL_SRCS)))"; \
+	test -n "$$f" || { echo "No RTL file for module '$*' under rtl/"; exit 1; }; \
+	$(VERILATOR) $(VLINT_FLAGS) $(VLIB) --top-module $* "$$f"
+
 lint:
 ifneq ($(strip $(P)),)
 	@test -f projects/$(P)/Makefile || { echo "No project projects/$(P)"; exit 1; }
 	$(MAKE) -C projects/$(P) lint
 else
-	@set -e; for p in $(PROJECTS); do echo "== $$p =="; $(MAKE) --no-print-directory -C projects/$$p lint; done
+	@fail=0; \
+	$(MAKE) --no-print-directory lint-rtl || fail=1; \
+	proj_fail=0; \
+	for p in $(PROJECTS); do \
+	  echo "== $$p =="; \
+	  $(MAKE) --no-print-directory -C projects/$$p lint || proj_fail=$$((proj_fail + 1)); \
+	done; \
+	if [ $$proj_fail -ne 0 ]; then \
+	  echo "----"; echo "$$proj_fail project(s) failed lint"; fail=1; \
+	fi; \
+	exit $$fail
 endif
 
 build-all:

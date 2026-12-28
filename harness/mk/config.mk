@@ -17,6 +17,7 @@ IVERILOG       ?= iverilog
 VVP            ?= vvp
 GTKWAVE        ?= gtkwave
 VERILATOR      ?= verilator
+VLINT_FLAGS    ?= --lint-only -Wall
 
 # --- Host side -----------------------------------------------------------
 PYTHON         ?= python3
@@ -25,3 +26,4 @@ PYTHON         ?= python3
 # file named after the module). Testbenches find modules here automatically.
 RTL_DIRS := $(patsubst %/,%,$(sort $(dir $(wildcard $(ROOT)/rtl/*.v $(ROOT)/rtl/*/*.v))))
 RTL_SRCS := $(wildcard $(ROOT)/rtl/*.v $(ROOT)/rtl/*/*.v)
+VLIB     := $(addprefix -y ,$(RTL_DIRS)) $(addprefix -I,$(RTL_DIRS))

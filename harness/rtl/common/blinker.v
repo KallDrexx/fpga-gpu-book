@@ -15,24 +15,27 @@ module blinker #(
     input  wire i_clk,
     output reg  o_led
 );
-    localparam integer HALF_PERIOD = CLK_HZ / (2 * BLINK_HZ);
-    localparam integer W           = (HALF_PERIOD > 1) ? $clog2(HALF_PERIOD) : 1;
-    /* verilator lint_off WIDTHTRUNC */  // HALF_PERIOD - 1 always fits in W bits
-    localparam [W-1:0] LAST        = HALF_PERIOD - 1;
-    /* verilator lint_on WIDTHTRUNC */
-
-    reg [W-1:0] r_count = {W{1'b0}};
-
-    initial o_led = 1'b0;
-
-    always @(posedge i_clk) begin
+   localparam integer HALF_PERIOD = CLK_HZ / (2 * BLINK_HZ);
+   localparam integer  W           = (HALF_PERIOD > 1) ? $clog2(HALF_PERIOD) : 1;
+   /* verilator lint_off WIDTHTRUNC */  // HALF_PERIOD - 1 always fits in W bits
+   localparam [W-1:0]  LAST        = HALF_PERIOD - 1;
+   /* verilator lint_on WIDTHTRUNC */
+   
+   reg [W-1:0]         r_count;
+   
+   initial begin
+      o_led = 1'b0;
+      r_count = {W{1'b0}};
+   end
+   
+   always @(posedge i_clk) begin
         if (r_count == LAST) begin
-            r_count <= {W{1'b0}};
-            o_led   <= ~o_led;
+           r_count <= {W{1'b0}};
+           o_led   <= ~o_led;
         end else begin
-            r_count <= r_count + 1'b1;
+           r_count <= r_count + 1'b1;
         end
-    end
+   end
 endmodule
 
 `default_nettype wire

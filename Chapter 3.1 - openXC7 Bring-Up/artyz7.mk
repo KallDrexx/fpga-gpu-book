@@ -97,7 +97,7 @@ report:
 	@grep 'Max frequency' $(BUILD)/nextpnr.log | tail -n 1 | sed 's/^Info:[[:space:]]*/  /'
 
 lint:
-	$(VERILATOR) --lint-only -Wall --top-module $(TOP) $(SRCS)
+	$(VERILATOR) $(VLINT_FLAGS) --top-module $(TOP) $(SRCS)
 
 clean:
 	rm -rf $(BUILD)
