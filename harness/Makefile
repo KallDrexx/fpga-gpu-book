@@ -1,6 +1,6 @@
 # Top-level Makefile -- regression tests and shortcuts into projects/.
 #
-#   make test                    run every testbench in sim/ (the regression)
+#   make test                    run every testbench in sim/ (and frame tests if present)
 #   make test TESTS=tb_blinker   run a subset
 #   make sim-tb_blinker          run one testbench and show its output
 #   make wave-tb_blinker         run one with waveforms and open GTKWave
@@ -19,6 +19,16 @@
 
 include mk/sim.mk
 -include frame.mk
+
+# Run frame tests after unit tests unless TESTS=... selects a subset or no
+# frame testbenches are present yet (sync_harness.sh copies frame.mk early).
+ifneq ($(wildcard frame.mk),)
+ifneq ($(wildcard sim/tb_frame_*.v),)
+ifeq ($(origin TESTS),file)
+test: frame
+endif
+endif
+endif
 
 PROJECTS := $(sort $(filter-out _%,$(patsubst projects/%/Makefile,%,$(wildcard projects/*/Makefile))))
 

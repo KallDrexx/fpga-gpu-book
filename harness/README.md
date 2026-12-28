@@ -31,7 +31,7 @@ From the repo root:
 
 | Command | What it does |
 | --- | --- |
-| `make test` | Runs every testbench in `sim/`, prints a PASS/FAIL summary, exits non-zero on any failure |
+| `make test` | Runs every testbench in `sim/` (and `make frame` if frame testbenches are present), prints a PASS/FAIL summary, exits non-zero on any failure |
 | `make test TESTS=tb_blinker` | Runs a subset |
 | `make sim-tb_blinker` | Runs one testbench and shows its output (also writes a VCD) |
 | `make wave-tb_blinker` | Runs one and opens the waveform in GTKWave |

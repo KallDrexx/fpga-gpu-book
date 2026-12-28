@@ -29,7 +29,7 @@ IVFLAGS   ?= -g2012 -Wall -Wno-timescale
 SIMFLAGS  ?=
 IVLIB     := $(addprefix -y ,$(RTL_DIRS)) $(addprefix -I ,$(RTL_DIRS)) -y $(ROOT)/sim -Y .v
 
-.PHONY: test list-tests clean-sim
+.PHONY: test test-sim list-tests clean-sim
 .SECONDARY:
 
 $(SIM_BUILD):
@@ -41,7 +41,9 @@ $(SIM_BUILD)/%.vvp: $(ROOT)/sim/%.v $(RTL_SRCS) | $(SIM_BUILD)
 
 # Run every test, keep going after failures, print a summary, and exit
 # non-zero if anything failed (so CI and git hooks can rely on it).
-test: $(addprefix $(SIM_BUILD)/,$(addsuffix .vvp,$(TESTS)))
+test: test-sim
+
+test-sim: $(addprefix $(SIM_BUILD)/,$(addsuffix .vvp,$(TESTS)))
 	@pass=0; fail=0; \
 	for t in $(TESTS); do \
 	  log=$(SIM_BUILD)/$$t.log; \
