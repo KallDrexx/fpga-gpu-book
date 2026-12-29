@@ -4,7 +4,7 @@
 #   make test TESTS=tb_blinker   run a subset
 #   make sim-tb_blinker          run one testbench and show its output
 #   make wave-tb_blinker         run one with waveforms and open GTKWave
-#   make frame                   run every frame test in FRAME_TESTS
+#   make frame                   run every frame test (sim/tb_frame_*.v)
 #   make frame-patterns          run one frame test (from frame.mk)
 #   make list                    list projects and testbenches
 #

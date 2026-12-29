@@ -7,9 +7,10 @@
 #     sim/tb_frame_NAME.v   writes build/frame_NAME_<label>.ppm, prints PASS/FAIL
 #     sim/py/ref_NAME.py    run as `ref_NAME.py build`, writes build/ref_NAME_<label>.ppm
 # Then `make frame-NAME` simulates, draws the references and compares them.
-# Add NAME to FRAME_TESTS so `make frame` (and `make test`, if you wish) runs it.
+# All sim/tb_frame_*.v files are discovered automatically for `make frame`.
+# Extra names may still be added via FRAME_TESTS += NAME; duplicates are removed.
 
-FRAME_TESTS += patterns
+FRAME_TESTS += $(sort $(patsubst sim/tb_frame_%.v,%,$(wildcard sim/tb_frame_*.v)))
 
 PYTHON  ?= python3
 FRAME_IVERILOG = iverilog -g2012 -Wall -Wno-timescale $(if $(RTL_DIRS),$(addprefix -y ,$(RTL_DIRS)),-y rtl/common) -y sim
@@ -18,7 +19,7 @@ FRAME_IVERILOG = iverilog -g2012 -Wall -Wno-timescale $(if $(RTL_DIRS),$(addpref
 # whether they come before or after `include frame.mk`.
 .PHONY: frame
 frame:
-	@set -e; for t in $(FRAME_TESTS); do $(MAKE) --no-print-directory frame-$$t; done
+	@set -e; for t in $(sort $(FRAME_TESTS)); do $(MAKE) --no-print-directory frame-$$t; done
 
 frame-%:
 	@mkdir -p build
