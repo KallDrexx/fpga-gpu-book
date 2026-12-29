@@ -164,7 +164,7 @@ Put the sprite hardware in one module, `sprite_lines`, inside `fb_scanout` next 
 
 `fb_scanout` brings the write, enable and asset signals out as ports, to be wired to `gpu_link` one to one in the top level and the testbench:
 
-```
+```verilog
 i_sp_we, i_sp_addr[8:0], i_sp_wdata[7:0], i_spc_we, i_spc_en,      (clk_sys)
 o_ar_addr[14:0], i_ar_data[7:0], o_as_id[3:0], i_as_base[14:0], i_as_ok
 ```

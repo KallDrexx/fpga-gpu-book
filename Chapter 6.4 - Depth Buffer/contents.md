@@ -61,7 +61,7 @@ A pixel arrives from the rasterizer with its address, its depth, and the color i
 
 Two clocks from the rasterizer's `o_valid` to the decision; the command engine registers the color write once more before it reaches the framebuffer port. The framebuffer is written exactly as before (`o_fb_we`, `o_fb_addr`, `o_fb_wdata`), only two clocks later, so the rest of the design is untouched and no port changes anywhere.
 
-```
+```verilog
 module depth_unit #(parameter N = 76800) (
     input  wire        i_clk,
     input  wire        i_valid,  input wire [16:0] i_addr,  input wire [15:0] i_z,  input wire [7:0] i_color,

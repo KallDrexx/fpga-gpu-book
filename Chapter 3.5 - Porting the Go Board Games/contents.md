@@ -99,7 +99,7 @@ The names follow the FPGA's view, as `i_UART_RX` did on the Go Board. Data from 
 
 This chapter's `arty-z7-20.xdc` is Chapter 3.4's file plus two lines that give JA pins 1 and 2 these names:
 
-```
+```tcl
 set_property -dict {PACKAGE_PIN Y18 IOSTANDARD LVCMOS33 PULLTYPE PULLUP} [get_ports {uart_rx}]
 set_property -dict {PACKAGE_PIN Y19 IOSTANDARD LVCMOS33} [get_ports {uart_tx}]
 ```

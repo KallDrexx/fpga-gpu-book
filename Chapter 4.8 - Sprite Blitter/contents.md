@@ -198,7 +198,7 @@ Copy `ref_blit.py` to `sim/py/` and run it once. Commit the six files it writes:
 
 Copy `tb_gpu_blit.v` to `sim/`. It is Chapter 4.7's harness: real serial at 2.5 Mbaud, two framebuffers with write counters on your draw ports, every reply checked. The asset RAM is *inside* your design, so the testbench sees an upload only through what a later `BLIT` draws. That is the right test: it checks what the host can observe.
 
-```
+```console
 $ make test TESTS="tb_uart_gpu tb_gpu_rect tb_gpu_line tb_flip_sync tb_tri_raster tb_gpu_tri tb_gpu_blit"
   PASS  tb_uart_gpu
   PASS  tb_gpu_rect
@@ -276,7 +276,7 @@ The reference build took 1 minute 36 seconds:
 
 Wiring and programming are as in Chapter 4.2: adapter TXD to JA pin 1, RXD to JA pin 2, GND to JA pin 5, monitor on HDMI OUT. Put `SW0` down (double buffered), run `make prog`, and the Chapter 4.1 test image appears. Without a board, `blit_demo.py --model` prints the CRCs the hardware must reproduce:
 
-```
+```console
 $ .venv/bin/python host/blit_demo.py --model --frames 4
 frame   0: CRC 8f288218
 frame   1: CRC 50355587

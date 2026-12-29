@@ -119,7 +119,7 @@ An `ICESTORM_LC` is one logic cell: a 4-input LUT, a carry-chain stage and a fli
 
 To see which module costs what, synthesize without flattening the hierarchy:
 
-```
+```sh
 yosys -p "synth_ice40 -noflatten -top top_goboard" top_goboard.v <your rtl files>
 ```
 

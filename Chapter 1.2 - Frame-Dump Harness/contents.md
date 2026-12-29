@@ -91,7 +91,7 @@ The other half of the harness is a **golden model**: a Python program that draws
 
 numpy is needed now; Pillow and pyserial come in later chapters. Use a virtual environment in the repository root so the system Python is untouched:
 
-```
+```sh
 python3 -m venv .venv
 .venv/bin/pip install numpy pillow pyserial
 ```
@@ -242,13 +242,13 @@ You provide:
 
 Run everything with:
 
-```
+```sh
 make frame
 ```
 
 which prints the testbench's `PASS` line, one `ok`/`FAIL` line per frame, and a final `PASS: compare patterns (4 frames match exactly)`. By hand, from the repository root:
 
-```
+```sh
 mkdir -p build
 iverilog -g2012 -Wall -Wno-timescale -y rtl/common -y sim -o build/tb.vvp sim/tb_frame_patterns.v && vvp -n build/tb.vvp
 .venv/bin/python sim/py/ref_patterns.py build

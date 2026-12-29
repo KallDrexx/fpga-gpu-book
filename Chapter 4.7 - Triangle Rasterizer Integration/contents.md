@@ -151,7 +151,7 @@ Copy `ref_tri_draw.py` to `sim/py/` and run it once (about 15 seconds; the model
 
 Copy `tb_gpu_tri.v` to `sim/`. It is Chapter 4.4's harness (real serial at 2.5 Mbaud, its own memory on your draw ports, every reply checked) with two framebuffers, the counting buffer of Section 4, and a stand-in for the scanout: `i_flip_ack` follows `o_flip_req` four clocks later.
 
-```
+```console
 $ make test TESTS="tb_uart_gpu tb_gpu_rect tb_gpu_line tb_flip_sync tb_tri_raster tb_gpu_tri"
   PASS  tb_uart_gpu
   PASS  tb_gpu_rect
@@ -227,7 +227,7 @@ The reference build took 2 minutes 30 seconds (Chapter 4.5's took 45):
 
 Wiring and programming are as in Chapter 4.2: adapter TXD to JA pin 1, RXD to JA pin 2, GND to JA pin 5, monitor on HDMI OUT. Put `SW0` down (double buffered), run `make prog`, and the Chapter 4.1 test image appears. Without a board, `tri_demo.py --model` prints the CRCs the hardware must reproduce:
 
-```
+```console
 $ .venv/bin/python host/tri_demo.py --model --frames 4
 frame   0: CRC d805f844
 frame   1: CRC 6eb40a0a

@@ -252,7 +252,7 @@ JB pins 5 and 11 are ground, 6 and 12 are 3.3 V. All pins are 3.3 V logic. A 5 V
 
 Add to `boards/arty-z7-20/arty-z7-20.xdc`:
 
-```
+```tcl
 set_property -dict {PACKAGE_PIN W14 IOSTANDARD LVCMOS33 PULLTYPE PULLUP} [get_ports {spi_cs}]
 set_property -dict {PACKAGE_PIN Y14 IOSTANDARD LVCMOS33} [get_ports {spi_mosi}]
 set_property -dict {PACKAGE_PIN T11 IOSTANDARD LVCMOS33} [get_ports {spi_miso}]

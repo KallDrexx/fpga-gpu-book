@@ -209,7 +209,7 @@ That writes `rtl/common/fb_test.hex` (76,800 lines, two hex digits each, address
 
 Copy `tb_frame_scanout.v` into `sim/` and add `FRAME_TESTS += scanout` to the top-level Makefile. It uses Chapter 1.2's harness unchanged, with `frame_dump #(BITS=8)`. It drives `fb_scanout` directly from a `vga_timing` on a 25 MHz clock, with no TMDS in the way, and runs the draw port on its own 50 MHz clock.
 
-```
+```console
 $ make frame-scanout
 ...
 PASS: tb_frame_scanout (latency 3 clocks, 444 draw-port writes; build/frame_scanout_{image,edit}.ppm written)

@@ -70,15 +70,17 @@ Two caveats, both because the matrix itself is used to turn normals:
 
 `light_unit` is the one new arithmetic module. It runs after the vertex pipeline for the same range of vertices, so Chapter 6.5's `vertex_unit` and its tests are untouched, and with lighting off nothing happens at all.
 
-    module light_unit (
-        input  i_clk,
-        input  i_start, input [9:0] i_first, input [10:0] i_count,        // same range as TRANSFORM
-        output o_busy, output o_done,
-        input  i_mat_we, input [191:0] i_matrix,                          // SET_MATRIX payload: the 3 x 3 part is used
-        input  i_light_we, input [63:0] i_light,                          // {ambient, lz, ly, lx}, Q2.14 each
-        output [9:0] o_nrm_addr, input [47:0] i_nrm_data,                 // normal RAM: {nz, ny, nx}, one clock of latency
-        output [9:0] o_rec_raddr, input [63:0] i_rec_data,                // transformed record RAM, read side
-        output o_rec_we, output [9:0] o_rec_waddr, output [63:0] o_rec_wdata);
+```verilog
+module light_unit (
+    input  i_clk,
+    input  i_start, input [9:0] i_first, input [10:0] i_count,        // same range as TRANSFORM
+    output o_busy, output o_done,
+    input  i_mat_we, input [191:0] i_matrix,                          // SET_MATRIX payload: the 3 x 3 part is used
+    input  i_light_we, input [63:0] i_light,                          // {ambient, lz, ly, lx}, Q2.14 each
+    output [9:0] o_nrm_addr, input [47:0] i_nrm_data,                 // normal RAM: {nz, ny, nx}, one clock of latency
+    output [9:0] o_rec_raddr, input [63:0] i_rec_data,                // transformed record RAM, read side
+    output o_rec_we, output [9:0] o_rec_waddr, output [63:0] o_rec_wdata);
+```
 
 **Per start.** Compute `l_m[j] = mac(M[i][j] * L[i], i = 0..2)` for `j = 0, 1, 2`: nine beats into the `mac_unit`, which delivers three results in order. The matrix is Chapter 6.5's row-major `m00 .. m22`, so `M[i][j]` is entry `3i + j`: the **column** `j` of the matrix dotted with the light, which is the transpose at work. Both outputs saturate to signed 16 bits; with a rotation and `|L| <= 1` they cannot.
 

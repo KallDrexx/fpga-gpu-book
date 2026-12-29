@@ -158,7 +158,7 @@ It is not the HDMI sync pulse, which is active low, two lines long and sits insi
 
 Add the pin to `boards/arty-z7-20/arty-z7-20.xdc`, after the UART pins (JA1 `uart_rx`, JA2 `uart_tx`, JA3 `uart_cts`):
 
-```
+```tcl
 set_property -dict {PACKAGE_PIN Y17 IOSTANDARD LVCMOS33} [get_ports {vsync}]
 ```
 
@@ -188,7 +188,7 @@ Copy `ref_flip_sync.py` to `sim/py/` and `tb_flip_sync.v` to `sim/`. Run the gen
 
 The testbench is the host and the monitor at once. It runs the chain from Section 6, `uart_gpu`, `fb_scanout` and a real `vga_timing`, sends the stream over real serial at 2.5 Mbaud, and watches the pixels that come out. The engine clock has a period of 19.936 ns, not 20, so the phase between the two clocks drifts through every value instead of sitting at one lucky value.
 
-```
+```console
 $ make test TESTS="tb_uart_gpu tb_gpu_rect tb_gpu_line tb_flip_sync"
   PASS  tb_uart_gpu
   PASS  tb_gpu_rect
@@ -238,7 +238,7 @@ When it fails, the first message says what happened. Some typical bugs print:
 
 Copy `tb_frame_flip.v` to `sim/` and `ref_flip.py` to `sim/py/`, and add `FRAME_TESTS += flip` to the top-level Makefile. It uses Chapter 1.2's harness with the same chain and clocks as `tb_flip_sync`.
 
-```
+```console
 $ make frame-flip
 ...
 PASS: tb_frame_flip (77 bytes sent, 3 replies; build/frame_flip_{drawn,flipped,again}.ppm written)

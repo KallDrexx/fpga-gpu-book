@@ -191,7 +191,7 @@ The two indexes must refer to the same pixel, so delay the framebuffer index by 
 
 `fb_scanout` gets the write ports of section 5 as new inputs:
 
-```
+```verilog
 i_tm_we, i_tm_layer, i_tm_addr[11:0], i_tm_wdata[15:0],
 i_tg_we, i_tg_addr[13:0], i_tg_wdata[7:0],
 i_sc_we, i_sc_layer, i_sc_x[8:0], i_sc_y[8:0], i_en_we, i_en[1:0]

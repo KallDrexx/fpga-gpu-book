@@ -87,7 +87,7 @@ Like the rest of this book, the module has no reset port. Give each register its
 
 The pixel side is one test per pixel: is the beam inside the square?
 
-```
+```verilog
 inside = de && (x >= sq_x) && (x < sq_x + SIZE) && (y >= sq_y) && (y < sq_y + SIZE)
 ```
 
@@ -184,13 +184,13 @@ You provide:
 
 Run:
 
-```
+```sh
 make frame-motion
 ```
 
 which prints the testbench's `PASS` line, one `ok`/`FAIL` line for each of the four frames, and `PASS: compare motion (4 frames match exactly)`. By hand, from the repository root:
 
-```
+```sh
 mkdir -p build
 iverilog -g2012 -Wall -Wno-timescale -y rtl/common -y sim -o build/tb.vvp sim/tb_frame_motion.v && vvp -n build/tb.vvp
 .venv/bin/python sim/py/ref_motion.py build

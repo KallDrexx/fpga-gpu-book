@@ -34,7 +34,9 @@ These are the decisions that make the pipeline bit-exact and cheap. The model in
 
 **Camera coordinates: Q.6, 25 bits.** A Q2.14 matrix entry times an int16 coordinate has 14 fraction bits (Chapter 6.1's Q18.14). Rounding the sum straight to an integer (the `mac_unit` defaults, `FRAC = 14`, `OUT_W = 16`) loses too much, because perspective **magnifies** errors: half a unit of error in `x_c` becomes `f / (2 z_c)` pixels, 4.6 pixels for `z_c` = 30 units and f = 277. So the unit instantiates
 
-    mac_unit #(.A_W(16), .B_W(16), .ACC_W(48), .FRAC(8), .OUT_W(25))
+```verilog
+mac_unit #(.A_W(16), .B_W(16), .ACC_W(48), .FRAC(8), .OUT_W(25))
+```
 
 which rounds the sum to **6 fraction bits** (64 = one model unit). Why 25 bits: the next step multiplies `f x_c`, and a DSP48E1 multiplies 25 by 18 bits, so a 25-bit `x_c` and a 16-bit `f` fit one DSP. Why 6 fraction bits: that is what 25 bits leave after the integer part. With every matrix entry, coordinate and translation at its largest magnitude (2.0 and 32,768), `|c| <= 3 x 2 x 32,768 + 32,768 = 229,376` units, 18 bits plus a sign; at 6 fraction bits that fits in 25 bits, so **the camera coordinate can never saturate**, for any matrix. (A too-narrow `OUT_W` shows up only for large, odd matrices; the test has some.)
 
@@ -101,7 +103,7 @@ The tests accept all of these: they wait for `o_done` and allow a loose 800 cloc
 
 **The unit's interface.**
 
-```
+```verilog
 module vertex_unit (
     input  wire         i_clk,
     input  wire         i_start,  input wire [9:0] i_first,  input wire [10:0] i_count,  // transform i_first .. i_first+i_count-1

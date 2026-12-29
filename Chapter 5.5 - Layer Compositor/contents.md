@@ -85,7 +85,7 @@ Section 4 lists the changes unit by unit.
 
 ### 3.2 The compositor module
 
-```
+```verilog
 module compositor (i_clk_sys, i_cx_we, i_cx_sel[1:0], i_cx_wdata[7:0],     // settings, clk_sys
                    i_clk_pix, i_vblank,                                    // pixel clock, fb_scanout's o_vblank
                    i_fb[7:0], i_t0[7:0], i_tp0[1:0], i_t1[7:0], i_tp1[1:0], // the sources, aligned

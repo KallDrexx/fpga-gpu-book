@@ -510,7 +510,7 @@ def write_epub(chapters, parts, revision, date, dest):
         return f"part-{x}.xhtml" if kind == "part" else x.file
 
     files = {}   # name -> text or bytes, all under OEBPS/
-    files["style.css"] = EPUB_CSS
+    files["style.css"] = PYG_CSS + "\n" + EPUB_CSS
     files["title.xhtml"] = xhtml(TITLE,
         f'<div class="titlepage"><h1>{html.escape(TITLE)}</h1>'
         f'<div class="subtitle">{html.escape(SUBTITLE)}</div>{meta_block(revision, date)}</div>')
@@ -641,8 +641,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     if not args.no_epub:
-        render_chapters(chapters, lambda num: next(c.file for c in chapters if c.number == num),
-                        syntax_highlight=False)
+        render_chapters(chapters, lambda num: next(c.file for c in chapters if c.number == num))
         dest = args.out / f"{BASENAME}.epub"
         write_epub(chapters, parts, args.revision, args.date, dest)
         print(f"wrote {dest} ({dest.stat().st_size // 1024} KiB)")

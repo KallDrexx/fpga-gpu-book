@@ -75,7 +75,7 @@ A design that computes the differences in 16 bits wraps for corners more than 32
 
 The interface of the unit, which the engine and `tb_mesh_cull` share:
 
-```
+```verilog
 module mesh_cull (
     input  wire        i_clk,
     input  wire        i_valid,                 // one clock: the inputs below are valid only now

@@ -210,7 +210,7 @@ Commit both files. `ref_tri.py --show N` prints triangle N's expected coverage a
 
 Copy `tb_tri_raster.v` to `sim/`:
 
-```
+```console
 $ make test TESTS="tb_tri_raster"
   PASS  tb_tri_raster
 $ cat build/sim/tb_tri_raster.log

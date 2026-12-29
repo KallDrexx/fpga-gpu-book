@@ -143,7 +143,7 @@ LED 1 shows the blink. Switches 2 to 4 drive LEDs 2 to 4 directly with `assign`.
 
 How does the place-and-route tool know that `o_LED_1` is the LED and not some other pin? You tell it in a **physical constraints file** (`.pcf`). Each line binds a top-level port name to a package pin number:
 
-```
+```tcl
 set_io -nowarn i_Clk        15
 set_io -nowarn i_Switch_1   53
 set_io -nowarn o_LED_1      56

@@ -179,7 +179,7 @@ Copy `tb_vga_timing.v` and `tb_color_bars.v` from this chapter into `sim/`. You 
 
 Run them with `make sim-tb_vga_timing` and `make sim-tb_color_bars`, or both inside `make test`. By hand:
 
-```
+```sh
 iverilog -g2012 -Wall -Wno-timescale -y rtl/common -o build/tb.vvp sim/tb_vga_timing.v && vvp -n build/tb.vvp
 iverilog -g2012 -Wall -Wno-timescale -y rtl/common -o build/tb.vvp sim/tb_color_bars.v && vvp -n build/tb.vvp
 ```

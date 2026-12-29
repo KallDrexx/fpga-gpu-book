@@ -194,7 +194,7 @@ It reads Chapter 4.1's `ref_scanout.py` for the starting image, so the framebuff
 
 Copy `tb_uart_gpu.v` into `sim/`. The testbench plays both host and framebuffer. It sends the stream into `i_rx` as real serial bytes, through your `uart_rx`, at 2.5 Mbaud: 20 clocks per bit, so a byte takes 200 clocks instead of 4,340. It decodes your `o_tx`. It keeps its own framebuffer and palette on the draw ports, with the same one-clock read as `fb_scanout`, and compares them with `cmd_fb.hex` and `cmd_pal.hex` at the end.
 
-```
+```console
 $ make test TESTS=tb_uart_gpu
   PASS  tb_uart_gpu
 $ cat build/sim/tb_uart_gpu.log
@@ -236,7 +236,9 @@ That one is a reply sent high byte first. Some other symptoms:
 
 Add one line to `boards/arty-z7-20/arty-z7-20.xdc`, after `uart_tx`, for Pmod JA pin 3:
 
-    set_property -dict {PACKAGE_PIN Y16 IOSTANDARD LVCMOS33} [get_ports {uart_cts}]
+```tcl
+set_property -dict {PACKAGE_PIN Y16 IOSTANDARD LVCMOS33} [get_ports {uart_cts}]
+```
 
 The project's `SRCS` are Chapter 4.1's plus `uart_rx.v`, `uart_tx.v`, `fifo.v`, `cmd_engine.v` and `uart_gpu.v`. Set `TESTS := tb_uart_gpu`.
 

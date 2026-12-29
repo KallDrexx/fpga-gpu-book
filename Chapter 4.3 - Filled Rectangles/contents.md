@@ -106,7 +106,7 @@ Copy `ref_rect.py` to `sim/py/` and run it once. Commit the five files it writes
 
 Copy `tb_gpu_rect.v` to `sim/`. It is Chapter 4.2's harness, so the stream goes through your real `uart_rx`, FIFO and `uart_tx` at 2.5 Mbaud, with new files and one new measurement:
 
-```
+```console
 $ make test TESTS="tb_uart_gpu tb_gpu_rect"
   PASS  tb_uart_gpu
   PASS  tb_gpu_rect

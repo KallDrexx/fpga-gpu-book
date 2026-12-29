@@ -134,7 +134,7 @@ Copy `ref_line.py` to `sim/py/` and run it once. Commit the five files it writes
 
 Copy `tb_gpu_line.v` to `sim/`. It is Chapter 4.3's harness (real serial at 2.5 Mbaud, its own framebuffer on your draw ports, every reply, pixel and palette entry checked), now with several throughput windows:
 
-```
+```console
 $ make test TESTS="tb_uart_gpu tb_gpu_rect tb_gpu_line"
   PASS  tb_uart_gpu
   PASS  tb_gpu_rect
