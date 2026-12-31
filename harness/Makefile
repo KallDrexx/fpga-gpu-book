@@ -101,3 +101,28 @@ new:
 clean: clean-sim
 	@for p in $(PROJECTS) _template; do $(MAKE) --no-print-directory -C projects/$$p clean; done
 	rm -rf build
+
+# Optional repo-local Makefile rules and variable overrides.
+#
+# To add custom targets or overrides in a synced harness without them being
+# overwritten by sync_harness.sh, create `local.mk` in the repo root.
+# Missing `local.mk` is ignored, and including it here keeps `help` as the
+# default goal unless `local.mk` explicitly overrides `.DEFAULT_GOAL`.
+#
+# Variables already defined and available to rules in `local.mk`:
+#   Paths/lists (harness/Makefile, mk/config.mk, mk/sim.mk, frame.mk):
+#     ROOT, RTL_DIRS, RTL_SRCS, VLIB, SIM_BUILD, IVLIB,
+#     PROJECTS, ALL_TESTS, TESTS, FRAME_TESTS (if frame.mk is present)
+#   Tool/flag defaults (`?=` in mk/config.mk, mk/sim.mk, frame.mk; `=` for FRAME_IVERILOG):
+#     YOSYS, NEXTPNR_ICE40, ICEPACK, ICEPROG,
+#     IVERILOG, VVP, GTKWAVE, VERILATOR, VLINT_FLAGS,
+#     IVFLAGS, SIMFLAGS, PYTHON, FRAME_IVERILOG
+#   Per-testbench extra non-rtl sources (mk/sim.mk):
+#     tb_<name>_SRCS
+#
+# Notes:
+#   - Use `=` or `:=` (not `?=`) to override the `?=` defaults above, and
+#     `export VAR` if you want sub-makes under projects/ to inherit it.
+#   - Extend existing targets with prerequisite-only rules, e.g. `test: my-check`.
+#   - Override/append variables with `+=`, e.g. `FRAME_TESTS += ...` or `VLINT_FLAGS += ...`.
+-include local.mk

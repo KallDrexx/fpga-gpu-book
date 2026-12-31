@@ -8,6 +8,7 @@ directory out of the book repository to start your own project (see the root REA
 
 ```
 Makefile              regression tests + shortcuts into projects/
+local.mk              (optional) your custom rules and overrides, never overwritten by sync_harness.sh
 mk/
   config.mk           tool names (all overridable) and repo paths
   sim.mk              Icarus testbench rules: make test / sim-% / wave-%
@@ -97,7 +98,8 @@ or `make YOSYS=yowasp-yosys NEXTPNR_ICE40=yowasp-nextpnr-ice40 ICEPACK=yowasp-ic
 From the root of your project repository, run `./sync_harness.sh <source_dir>`
 (pointing `<source_dir>` at your local `fpga-gpu-book` checkout) to update
 harness files while preserving your custom `rtl/`, `projects/`, `sim/`, `.git/`,
-and `build/` files (only `projects/_template/` is synced under `projects/`).
+`build/`, and optional `local.mk` files (only `projects/_template/` is synced
+under `projects/`).
 
 To pull in a specific chapter's `tb_*.v` testbench files into `sim/`, pass
 `--chapter` (`-c`):
